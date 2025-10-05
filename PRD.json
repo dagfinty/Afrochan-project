@@ -1,0 +1,155 @@
+{
+  "product_name": "DocuVerifyX",
+  "tagline": "Authenticity. Ownership. Trust — Reinvented on Hedera.",
+  "description": "DocuVerifyX is a decentralized document stamping and verification platform that replaces traditional ink stamps with digital, verifiable, and tamper-proof Web3 signatures. Users and businesses create their own stamps, stamp documents, and verify authenticity using smart contracts deployed on the Hedera Hashgraph EVM.",
+  
+  "stack": {
+    "frontend": "Next.js 14 + Tailwind + ShadCN UI + Framer Motion",
+    "smart_contracts": "Solidity (Hedera EVM-compatible)",
+    "backend_helper": "Node.js + Express (for off-chain metadata and storage)",
+    "storage": {
+      "off_chain": "IPFS for stamp metadata",
+      "on_chain": "Hedera Smart Contracts for stamp + document hashes"
+    }
+  },
+
+  "target_audience": [
+    "Small and medium businesses",
+    "Local artisans and manufacturers",
+    "Government offices (permits, certificates)",
+    "Educational institutions",
+    "Legal professionals"
+  ],
+
+  "problem_statement": "Physical stamps and paper verification systems are inefficient, forgeable, and non-verifiable online. There’s no trusted way to confirm if a digital document or certificate truly originated from a verified entity.",
+  
+  "solution_statement": "DocuVerifyX brings decentralized digital identity and verification through blockchain. Each user has a unique stamp (NFT-like identity) that can cryptographically sign and timestamp documents. Verification is instant, public, and tamper-proof using Solidity smart contracts on Hedera’s EVM.",
+  
+  "key_features": {
+    "1_create_stamp": {
+      "description": "Register a new digital stamp identity with a custom name, logo, and wallet.",
+      "solidity_contract": "StampRegistry.sol",
+      "functionality": [
+        "Create unique Stamp ID",
+        "Associate it with msg.sender (owner wallet)",
+        "Store metadata hash (IPFS CID)"
+      ]
+    },
+    "2_stamp_document": {
+      "description": "Stamp a document to prove authenticity.",
+      "solidity_contract": "DocumentStamping.sol",
+      "functions": [
+        "hashDocument(bytes documentHash)",
+        "linkToStamp(uint stampId, bytes documentHash)",
+        "emit StampEvent(stampId, documentHash, timestamp)"
+      ]
+    },
+    "3_verify_document": {
+      "description": "Verify that a document’s hash matches an on-chain record.",
+      "functionality": [
+        "User uploads PDF",
+        "Frontend hashes the file (SHA-256)",
+        "Smart contract checks hash in mapping",
+        "Return valid/invalid + stamp owner + timestamp"
+      ]
+    },
+    "4_dashboard": {
+      "description": "Simple user dashboard showing their created stamps and stamped documents.",
+      "features": [
+        "Stamp ID + Logo",
+        "Document history",
+        "Verification results",
+        "Copy Hedera Tx link"
+      ]
+    }
+  },
+
+  "smart_contract_design": {
+    "StampRegistry.sol": {
+      "purpose": "Manage creation and ownership of unique digital stamps.",
+      "key_structs": {
+        "Stamp": {
+          "id": "uint256",
+          "owner": "address",
+          "metadataHash": "string",
+          "createdAt": "uint256"
+        }
+      },
+      "functions": [
+        "createStamp(string memory metadataHash) public returns (uint256)",
+        "getStamp(uint256 stampId) public view returns (Stamp memory)"
+      ],
+      "events": [
+        "StampCreated(uint256 indexed stampId, address indexed owner, string metadataHash, uint256 timestamp)"
+      ]
+    },
+    "DocumentStamping.sol": {
+      "purpose": "Record document hashes and link them to a stamp ID.",
+      "key_structs": {
+        "StampedDocument": {
+          "hash": "bytes32",
+          "stampId": "uint256",
+          "timestamp": "uint256"
+        }
+      },
+      "functions": [
+        "stampDocument(uint256 stampId, bytes32 docHash) public",
+        "verifyDocument(bytes32 docHash) public view returns (uint256 stampId, uint256 timestamp)"
+      ],
+      "events": [
+        "DocumentStamped(uint256 indexed stampId, bytes32 indexed docHash, uint256 timestamp)"
+      ]
+    }
+  },
+
+  "api_endpoints": {
+    "POST_/api/upload": "Uploads file metadata to IPFS and returns CID.",
+    "GET_/api/verify/:hash": "Queries smart contract for verification status.",
+    "GET_/api/stamps/:user": "Fetch all stamps created by a user."
+  },
+
+  "user_flow": [
+    "1️⃣ User connects wallet (MetaMask or HashPack).",
+    "2️⃣ User creates a stamp — metadata stored on IPFS, recorded on Hedera.",
+    "3️⃣ User uploads and stamps a document — hash recorded on smart contract.",
+    "4️⃣ Another user uploads same document for verification — returns ✅ if authentic or ❌ if altered."
+  ],
+
+  "hackathon_scope": {
+    "must_have": [
+      "Smart contracts for Stamp + Document verification",
+      "Working frontend with connect wallet and upload UI",
+      "File hash + verification workflow",
+      "Demo-ready testnet deployment on Hedera"
+    ],
+    "nice_to_have": [
+      "IPFS integration",
+      "Animated stamp effect on successful sign",
+      "Dashboard with on-chain history"
+    ]
+  },
+
+  "ui_style_guide": {
+    "theme": "Dark background, golden glow, professional trust aesthetic",
+    "font": "Poppins or Inter",
+    "colors": {
+      "background": "#0C0C0C",
+      "gold": "#FACC15",
+      "emerald": "#10B981",
+      "text_primary": "#FFFFFF",
+      "error": "#EF4444"
+    },
+    "animations": [
+      "Stamp press animation (Framer Motion)",
+      "Document glow when verified",
+      "Subtle blockchain pulse for loading states"
+    ]
+  },
+
+  "success_metrics": [
+    "Successful stamp + verify flow on testnet",
+    "Under 5 seconds verification time",
+    "100% hash match reliability",
+    "Working UI + Smart Contract integration demo"
+  ]
+}
